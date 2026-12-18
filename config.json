@@ -40,7 +40,7 @@
   "plenoSoNasFrentes": ["implantacao", "automacao"],
   "bonusSeTituloTiver": ["júnior", "junior", "jr", "jr.", "estágio", "estagio", "estagiário", "estagiario", "estagiário(a)", "trainee", "assistente", "i"],
   "aceitarRemoto": true,
-  "aceitarHibridoPresencialEm": [],
+  "aceitarHibridoPresencialEm": ["Uberlândia"],
   "diasMaximosDesdePublicacao": 14,
   "analiseIA": {
     "ativa": false,

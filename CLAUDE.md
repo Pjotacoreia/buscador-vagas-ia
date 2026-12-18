@@ -1,6 +1,6 @@
 # Projeto: candidatura a vagas de IA/Claude (semiautomático)
 
-Perfil buscado (3 frentes): implantação/consultoria de IA (júnior e pleno), automação com IA (júnior e pleno) e dev de IA (estágio/júnior). Remoto (Brasil) ou híbrido/presencial. Mora em Uberlândia - MG.
+Perfil buscado (3 frentes): implantação/consultoria de IA (júnior e pleno), automação com IA (júnior e pleno) e dev de IA (estágio/júnior). Só vagas remotas (Brasil) ou híbridas/presenciais em Uberlândia - MG, onde mora.
 
 ## Peças
 - `buscar-vagas.mjs` — busca na Gupy (dados `__NEXT_DATA__` de portal.gupy.io/job-search/term=...), filtra por `config.json`, salva em `vagas.json` e gera `VAGAS-NOVAS.md`.

@@ -15,3 +15,11 @@ Perfil buscado (3 frentes): implantação/consultoria de IA (júnior e pleno), a
 4. Perguntas abertas: responder com base no perfil, de forma específica à vaga. Se faltar informação (pretensão salarial nova, documento, teste técnico), PARAR e perguntar ao usuário.
 5. Nunca contornar CAPTCHA. Nunca enviar sem o usuário ter aprovado aquela vaga.
 6. Após enviar: setar `status: "candidatado"` e `candidatadoEm` em `vagas.json`; se descartada: `status: "descartada"`. Rodar o script de novo para atualizar `VAGAS-NOVAS.md`.
+
+## Análise gratuita (quando o usuário pedir "analisa as vagas novas")
+A análise pela API está desligada (`analiseIA.ativa: false`) para não ter custo. Quem analisa é o Claude Code, na conversa:
+1. Rodar `node buscar-vagas.mjs --silencioso` para atualizar.
+2. Para cada vaga de `vagas.json` com `status: "nova"` e sem `analise`, comparar a `descricao` com `curriculo/curriculo.html` e `curriculo/perfil.md`.
+3. Gravar em `v.analise` o mesmo formato do schema de `analisar-vagas.mjs`: `{nota, frente, nivel_exigido, recomendacao: "candidatar"|"talvez"|"pular", resumo, pontos_fortes[], lacunas[], carta}`. Nunca inventar experiência (ver as regras do prompt de sistema em `analisar-vagas.mjs`).
+4. Para nota >= 6, escrever `cartas/<id>.md` (análise + carta de até 900 caracteres).
+5. Rodar `node buscar-vagas.mjs --silencioso --sem-ia` para refazer o `VAGAS-NOVAS.md` e mostrar ao usuário o ranking.

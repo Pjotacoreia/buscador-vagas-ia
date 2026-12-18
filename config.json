@@ -43,7 +43,7 @@
   "aceitarHibridoPresencialEm": [],
   "diasMaximosDesdePublicacao": 14,
   "analiseIA": {
-    "ativa": true,
+    "ativa": false,
     "modelo": "claude-opus-5-5",
     "esforco": "medium",
     "maxVagasPorRodada": 15

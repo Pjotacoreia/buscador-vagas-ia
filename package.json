@@ -1,0 +1,13 @@
+{
+  "name": "vagas-emprego-ia",
+  "private": true,
+  "type": "module",
+  "description": "Busca vagas de IA na Gupy e analisa cada uma com a API do Claude",
+  "scripts": {
+    "buscar": "node buscar-vagas.mjs",
+    "analisar": "node analisar-vagas.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}

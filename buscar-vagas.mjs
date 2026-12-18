@@ -25,8 +25,9 @@ const temTermo = (titulo, lista) => {
 };
 const NOMES_FRENTE = { implantacao: "Implantação", automacao: "Automação", dev: "Dev IA", outra: "Outra" };
 
-async function buscarGupy(termo) {
-  const url = `https://portal.gupy.io/job-search/term=${encodeURIComponent(termo)}`;
+async function buscarGupy(termo, local) {
+  let url = `https://portal.gupy.io/job-search/term=${encodeURIComponent(termo)}`;
+  if (local) url += `&state=${encodeURIComponent(local.estado)}&city=${encodeURIComponent(local.cidade)}`;
   const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const html = await res.text();
@@ -38,7 +39,7 @@ async function buscarGupy(termo) {
     fonte: "Gupy",
     titulo: (j.name || "").trim(),
     empresa: j.careerPageName,
-    modelo: { remote: "Remoto", hybrid: "Híbrido", "on-site": "Presencial" }[j.workplaceType] || j.workplaceType,
+    modelo: { remote: "Remoto", hybrid: "Híbrido", "on-site": "Presencial" }[j.workplaceType] || j.workplaceType || "Não informado",
     cidade: [j.city, j.state].filter(Boolean).join(" - "),
     publicada: j.publishedDate,
     prazo: j.applicationDeadline,
@@ -52,10 +53,14 @@ function frenteDoTitulo(titulo) {
   return "outra";
 }
 
-function avaliar(v) {
-  if (!temTermo(v.titulo, cfg.tituloPrecisaTerUm)) return null;
+const MENCIONA_IA = /intelig[eê]ncia artificial|\bia\b|automa[cç][aã]o|automatiza|llm|chatgpt|claude|copilot|gpt|machine learning|agentes?\b/i;
+
+// local = vaga da busca na cidade (config.buscaLocal): aceita título de TI/dev se a descrição citar IA ou automação
+function avaliar(v, local = false) {
+  const tituloIA = temTermo(v.titulo, cfg.tituloPrecisaTerUm);
+  if (!tituloIA && !(local && temTermo(v.titulo, cfg.buscaLocal.tituloTI) && MENCIONA_IA.test(v.descricao))) return null;
   if (temTermo(v.titulo, cfg.excluirSempre)) return null;
-  const frente = frenteDoTitulo(v.titulo);
+  const frente = tituloIA ? frenteDoTitulo(v.titulo) : "outra";
   if (temTermo(v.titulo, cfg.termosDeNivelPleno) && !cfg.plenoSoNasFrentes.includes(frente)) return null;
   const dias = (Date.now() - new Date(v.publicada)) / 864e5;
   if (dias > cfg.diasMaximosDesdePublicacao) return null;
@@ -69,19 +74,23 @@ function avaliar(v) {
   return { nota, frente };
 }
 
-// 1) Busca
+// 1) Busca: termos de IA no Brasil todo + termos de TI/dev só na cidade (buscaLocal)
 const novas = [];
-for (const termo of cfg.termosDeBusca) {
+const buscas = [
+  ...cfg.termosDeBusca.map((termo) => ({ termo })),
+  ...(cfg.buscaLocal?.ativa ? cfg.buscaLocal.termos.map((termo) => ({ termo, local: cfg.buscaLocal })) : []),
+];
+for (const { termo, local } of buscas) {
   try {
-    for (const v of await buscarGupy(termo)) {
+    for (const v of await buscarGupy(termo, local)) {
       if (db[v.id]) continue;
-      const r = avaliar(v);
+      const r = avaliar(v, !!local);
       if (!r) continue;
       db[v.id] = { ...v, ...r, status: "nova", encontradaEm: new Date().toISOString() };
       novas.push(db[v.id]);
     }
   } catch (e) {
-    console.error(`[Gupy] "${termo}": ${e.message}`);
+    console.error(`[Gupy] "${termo}"${local ? ` (${local.cidade})` : ""}: ${e.message}`);
   }
   await new Promise((r) => setTimeout(r, 1500)); // educado com o servidor
 }
